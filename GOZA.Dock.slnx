@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj" />
     <Project Path="src/GOZA.Dock/GOZA.Dock.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/GOZA.Dock.Semi.Desktop/GOZA.Dock.Semi.Desktop.csproj" />
     <Project Path="samples/GOZA.Dock.Minimal/GOZA.Dock.Minimal.csproj" />
     <Project Path="samples/GOZA.Dock.Minimal.Desktop/GOZA.Dock.Minimal.Desktop.csproj" />
     <Project Path="samples/GOZA.Dock.Demo/GOZA.Dock.Demo.csproj" />

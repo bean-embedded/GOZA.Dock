@@ -59,6 +59,8 @@ jobs:
           NUGET_USER: ${{ vars.NUGET_USER }}
         run: |
           [xml]$project = Get-Content src/GOZA.Dock/GOZA.Dock.csproj
+          [xml]$adapter = Get-Content src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj
+          if ($adapter.Project.PropertyGroup.Version -ne $project.Project.PropertyGroup.Version) { throw "Adapter/core version mismatch" }
           $packageVersion = [string]$project.Project.PropertyGroup.Version
           $expected = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME -replace '^v', '' } else { $env:REQUESTED_VERSION }
           if ([string]::IsNullOrWhiteSpace($expected) -or $packageVersion -ne $expected) {
@@ -70,10 +72,13 @@ jobs:
           "package=$packageVersion" >> $env:GITHUB_OUTPUT
       - name: Build desktop samples
         run: |
+          dotnet build samples/GOZA.Dock.Semi.Desktop/GOZA.Dock.Semi.Desktop.csproj -c Release
           dotnet build samples/GOZA.Dock.Minimal.Desktop/GOZA.Dock.Minimal.Desktop.csproj -c Release
           dotnet build samples/GOZA.Dock.Demo.Desktop/GOZA.Dock.Demo.Desktop.csproj -c Release
       - name: Pack library
-        run: dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o artifacts/nuget
+        run: |
+          dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o artifacts/nuget
+          dotnet pack src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj -c Release -o artifacts/nuget
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
@@ -90,4 +95,8 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           PACKAGE_VERSION: ${{ steps.version.outputs.package }}
-        run: dotnet nuget push "artifacts/nuget/BeanEmbedded.GOZA.Dock.$env:PACKAGE_VERSION.nupkg" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+        run: |
+          foreach ($id in 'BeanEmbedded.GOZA.Dock', 'BeanEmbedded.GOZA.Dock.Themes.Semi') {
+            dotnet nuget push "artifacts/nuget/$id.$env:PACKAGE_VERSION.nupkg" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

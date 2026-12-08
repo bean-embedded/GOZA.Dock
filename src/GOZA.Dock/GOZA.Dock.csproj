@@ -9,7 +9,7 @@
 		<LangVersion>latest</LangVersion>
 		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 		<IsAotCompatible>true</IsAotCompatible>
-		<Version>3.1.0</Version>
+		<Version>3.2.0</Version>
 
 		<Title>GOZA.Dock (bean-embedded fork)</Title>
 		<Description>Cross-platform, AOT-first Avalonia tab workspace with fixed regions, draggable tabs, optional desktop floating tabs and customizable window chrome, and optional view reuse.</Description>
@@ -22,7 +22,7 @@
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>GOZA.png</PackageIcon>
-		<PackageReleaseNotes>3.1.0: opt-in desktop tab tear-off, cross-window redocking, return on window close without closing the tab, and configurable floating window chrome. New independent fork package ID; existing namespaces are unchanged.</PackageReleaseNotes>
+		<PackageReleaseNotes>3.2.0: optional shell-local theme palettes, Semi.Avalonia adapter in a separate package, and live theme synchronization for floating windows.</PackageReleaseNotes>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<NoWarn>$(NoWarn);1591</NoWarn>
 	</PropertyGroup>

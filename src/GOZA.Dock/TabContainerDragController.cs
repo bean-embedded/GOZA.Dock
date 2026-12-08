@@ -831,6 +831,13 @@ public sealed class TabContainerDragController : IDisposable
             new SolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD4)),
             _host);
 
+        // The default ghost mirrors the live header. A shell palette may provide an opaque floating surface.
+        if (_host.GetVisualAncestors().OfType<DockShell>().FirstOrDefault()?.ThemePalette is not null)
+        {
+            background = DockThemeBrushHelper.Resolve(DockThemeResources.DragGhostBackgroundBrush, background, _host);
+            foreground = DockThemeBrushHelper.Resolve(DockThemeResources.DragGhostForegroundBrush, foreground, _host);
+            brightBorder = DockThemeBrushHelper.Resolve(DockThemeResources.DragGhostBorderBrush, brightBorder, _host);
+        }
         var padding = liveHeaderLayout?.Margin ?? (dragItem.IsClosable
             ? DockThemeBrushHelper.ResolveValue(
                 "DockTabPaddingClosable",

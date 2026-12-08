@@ -27,6 +27,7 @@
       <CornerRadius x:Key="DockTabCornerRadiusBottom">4</CornerRadius>
       <CornerRadius x:Key="DockTabCornerRadiusLeft">4</CornerRadius>
       <CornerRadius x:Key="DockTabCornerRadiusRight">4</CornerRadius>
+      <Thickness x:Key="DockKeyboardFocusThickness">0</Thickness>
       <Thickness x:Key="DockDragGhostBorderThickness">1</Thickness>
       <CornerRadius x:Key="DockDragGhostCornerRadius">4</CornerRadius>
       <Thickness x:Key="DockDragGhostPadding">8,4</Thickness>
@@ -367,6 +368,9 @@
                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
               </Border>
+              <Border x:Name="PART_TabKeyboardFocus" IsVisible="False" IsHitTestVisible="False" ZIndex="11"
+                      BorderThickness="{DynamicResource DockKeyboardFocusThickness}" BorderBrush="{DynamicResource focusBorder}"
+                      CornerRadius="{TemplateBinding CornerRadius}" />
               <!-- Classic VS Code overlays. They stay in the template so switching style
                    changes no controls, tab instances, selection, or hosted views. -->
               <Border x:Name="PART_TabSeparator"
@@ -413,6 +417,9 @@
         </Style>
         <Style Selector="^:focus">
           <Setter Property="Foreground" Value="{DynamicResource modernEditorTab.hoverForeground}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_TabKeyboardFocus">
+          <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="^:focus-visible">
           <Setter Property="Foreground" Value="{DynamicResource modernEditorTab.hoverForeground}" />

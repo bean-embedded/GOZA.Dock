@@ -39,10 +39,13 @@ jobs:
       # Mobile samples require platform toolchains; the library/test build does not.
       - name: Build desktop samples
         run: |
+          dotnet build samples/GOZA.Dock.Semi.Desktop/GOZA.Dock.Semi.Desktop.csproj -c Release
           dotnet build samples/GOZA.Dock.Minimal.Desktop/GOZA.Dock.Minimal.Desktop.csproj -c Release
           dotnet build samples/GOZA.Dock.Demo.Desktop/GOZA.Dock.Demo.Desktop.csproj -c Release
       - name: Pack library
-        run: dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o ./artifacts
+        run: |
+          dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o ./artifacts
+          dotnet pack src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj -c Release -o ./artifacts
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:

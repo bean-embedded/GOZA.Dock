@@ -1,0 +1,6 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:semi="https://irihi.tech/semi" xmlns:adapter="using:GOZA.Dock.Themes.Semi" xmlns:demo="using:GOZA.Dock.SemiDemo"
+             x:Class="GOZA.Dock.SemiDemo.App" RequestedThemeVariant="Light">
+  <Application.Styles><semi:SemiTheme /><adapter:GozaDockSemiTheme /></Application.Styles>
+  <Application.DataTemplates><DataTemplate DataType="demo:Note"><TextBox Margin="12" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" /></DataTemplate></Application.DataTemplates>
+</Application>

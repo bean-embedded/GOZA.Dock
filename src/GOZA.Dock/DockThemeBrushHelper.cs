@@ -45,14 +45,14 @@ internal static class DockThemeBrushHelper
     private static bool TryFrom<T>(IResourceHost host, string key, ThemeVariant? variant, out T value)
     {
         value = default!;
-        if (host.TryGetResource(key, variant, out var raw) && raw is T typed)
+        if (host.TryFindResource(key, variant, out var raw) && raw is T typed)
         {
             value = typed;
             return true;
         }
 
         if (variant is not null
-            && host.TryGetResource(key, null, out raw)
+            && host.TryFindResource(key, null, out raw)
             && raw is T unthemed)
         {
             value = unthemed;

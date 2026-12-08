@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj" />
     <Project Path="src/GOZA.Dock/GOZA.Dock.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>WinExe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup>
+  <ItemGroup><PackageReference Include="Avalonia.Desktop" /><ProjectReference Include="../../src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj" /></ItemGroup>
+</Project>

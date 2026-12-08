@@ -19,6 +19,28 @@ namespace GOZA.Dock.Controls;
 [PseudoClasses(":modern-cards", ":classic-seams", ":modern-tabs", ":classic-tabs")]
 public sealed partial class DockShell : ContentControl
 {
+    /// <summary>An optional, shareable factory for shell-local theme resources. Explicit ColorTheme keys take precedence.</summary>
+    public static readonly StyledProperty<IDockThemePalette?> ThemePaletteProperty =
+        AvaloniaProperty.Register<DockShell, IDockThemePalette?>(nameof(ThemePalette));
+
+    /// <summary>Optional palette installed below explicit shell resources and above the built-in defaults.</summary>
+    public IDockThemePalette? ThemePalette
+    {
+        get => GetValue(ThemePaletteProperty);
+        set => SetValue(ThemePaletteProperty, value);
+    }
+
+    private IResourceProvider? _paletteResources;
+
+    private void ReplacePalette(IDockThemePalette? palette)
+    {
+        var next = palette?.CreateResources();
+        if (_paletteResources is not null) Resources.MergedDictionaries.Remove(_paletteResources);
+        // Local entries (including ColorTheme) and consumer merges take priority over this layer.
+        if (next is not null) Resources.MergedDictionaries.Insert(0, next);
+        _paletteResources = next;
+    }
+
     internal const string PartMaximizedHost = "PART_MaximizedHost";
 
     public static readonly StyledProperty<bool> EnableViewCacheProperty =
@@ -179,6 +201,7 @@ public sealed partial class DockShell : ContentControl
     {
         EnableViewCacheProperty.Changed.AddClassHandler<DockShell>((shell, change) =>
             shell.OnEnableViewCacheChanged(change.GetNewValue<bool>()));
+        ThemePaletteProperty.Changed.AddClassHandler<DockShell>((shell, e) => shell.ReplacePalette(e.GetNewValue<IDockThemePalette?>()));
         ColorThemeProperty.Changed.AddClassHandler<DockShell>((shell, e) =>
             shell.OnColorThemeChanged(e.GetNewValue<VsCodeColorTheme?>()));
         TabStripSizeProperty.Changed.AddClassHandler<DockShell>((shell, _) => shell.WriteHeaderMetrics());

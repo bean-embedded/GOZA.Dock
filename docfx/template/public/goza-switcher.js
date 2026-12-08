@@ -8,8 +8,9 @@
 
   /** @type {{ default: string, versions: { id: string, label: string }[], pages: string[] }} */
   let config = {
-    default: '3.1.0',
+    default: '3.2.0',
     versions: [
+      { id: '3.2.0', label: '3.2.0 (fork)' },
       { id: '3.1.0', label: '3.1.0 (fork)' },
       { id: '3.0.9', label: '3.0.9' },
       { id: '3.0.8', label: '3.0.8' },

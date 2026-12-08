@@ -6,11 +6,14 @@ The NuGet ID is `BeanEmbedded.GOZA.Dock`; the library assembly and namespaces re
 
 The existing `.github/workflows/docs.yml` builds DocFX and the browser demo on `master`/`main`. Select **GitHub Actions** as the Pages source in repository settings to enable deployment.
 
+Version 3.2.0 also ships `BeanEmbedded.GOZA.Dock.Themes.Semi`. Use the same version for both packages; publish the core first.
+
 ## Validate and pack
 
 ```powershell
 dotnet test GOZA.Dock.Tests.slnx -c Release
 dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o artifacts/nuget
+dotnet pack src/GOZA.Dock.Themes.Semi/GOZA.Dock.Themes.Semi.csproj -c Release -o artifacts/nuget
 ```
 
 Check that the `.nuspec` has the fork ID, expected version, repository and commit, and that the package contains `lib/net10.0/GOZA.Dock.dll`, its XML documentation, `README.md`, `LICENSE.txt` and `GOZA.png`. A release asset can also be installed without publishing to a public feed: download the `.nupkg` to a local package source and add that source alongside nuget.org for its dependencies.

@@ -11,8 +11,12 @@ An AOT-first tab workspace for Avalonia. Build a fixed IDE layout with ordinary 
 Install the independently maintained fork (replace, do not combine with, the upstream `GOZA.Dock` package). The assembly name and C# namespaces remain `GOZA.Dock`.
 
 ```bash
-dotnet add package BeanEmbedded.GOZA.Dock --version 3.1.0
+dotnet add package BeanEmbedded.GOZA.Dock --version 3.2.0
 ```
+
+## Optional Semi theme (3.2.0)
+
+Install `BeanEmbedded.GOZA.Dock.Themes.Semi` and add `<adapter:GozaDockSemiTheme />` after `<semi:SemiTheme />` in `Application.Styles`. See the [Semi setup guide](https://github.com/bean-embedded/GOZA.Dock/blob/v3.2.0/src/GOZA.Dock.Themes.Semi/README.md) for XML namespaces and local-feed instructions. Run `dotnet run --project samples/GOZA.Dock.Semi.Desktop` for the standalone demo.
 
 ## Design
 

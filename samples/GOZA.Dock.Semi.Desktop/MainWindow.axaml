@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="GOZA.Dock.SemiDemo.MainWindow"
+    Title="GOZA.Dock · Semi 主题演示" Width="850" Height="510" MinWidth="600" MinHeight="360">
+  <Grid RowDefinitions="Auto,*" Margin="14" RowSpacing="12">
+    <StackPanel Spacing="8"><TextBlock Text="Semi · 标签工作区" FontSize="20" FontWeight="SemiBold" />
+      <WrapPanel><Button Content="切换明暗" Click="ToggleVariant" Margin="0,0,8,0" /><Button Content="浮动选中页" Click="FloatEditor" Margin="0,0,8,0" />
+        <TextBlock VerticalAlignment="Center" Text="在 B 页输入文字 → 弹出 → 切换明暗 → 并回" /></WrapPanel></StackPanel>
+    <DockShell Grid.Row="1"><Grid ColumnDefinitions="*,Auto,2*"><DockRegion x:Name="Tools" /><DockSplitter Grid.Column="1" />
+      <DockRegion Grid.Column="2" x:Name="Editor" /></Grid></DockShell>
+  </Grid>
+</Window>

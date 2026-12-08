@@ -63,8 +63,10 @@ public sealed class FloatingTabManager
         var shell = new DockShell { Content = new Grid { Children = { floating } } };
         if (source.FindDataTemplate(tab) is { } template)
             shell.DataTemplates.Add(template);
-        if (source.GetVisualAncestors().OfType<DockShell>().FirstOrDefault() is { } original)
+        var original = source.GetVisualAncestors().OfType<DockShell>().FirstOrDefault();
+        if (original is not null)
         {
+            shell.Bind(DockShell.ThemePaletteProperty, original.GetObservable(DockShell.ThemePaletteProperty));
             shell.Bind(DockShell.ColorThemeProperty, original.GetObservable(DockShell.ColorThemeProperty));
             shell.Bind(DockShell.TabStripSizeProperty, original.GetObservable(DockShell.TabStripSizeProperty));
             shell.Bind(DockShell.PanePresentationProperty, original.GetObservable(DockShell.PanePresentationProperty));
@@ -73,6 +75,9 @@ public sealed class FloatingTabManager
         var window = new Window { Title = tab.Header, Width = 480, Height = 320,
             MinWidth = 200, MinHeight = 120, ShowInTaskbar = false,
             WindowStartupLocation = position.HasValue ? WindowStartupLocation.Manual : WindowStartupLocation.CenterOwner };
+        // Preserve the original floating-window behavior for hosts without a palette.
+        if (original?.ThemePalette is not null)
+            window.Bind(Window.RequestedThemeVariantProperty, original.GetObservable(TopLevel.ActualThemeVariantProperty));
         window.Classes.Add("dock-floating-window");
         ConfigureWindow?.Invoke(new FloatingWindowContext(window, shell, floating, tab));
         window.Content ??= shell;
