@@ -9,25 +9,26 @@
 		<LangVersion>latest</LangVersion>
 		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 		<IsAotCompatible>true</IsAotCompatible>
-		<Version>3.0.9</Version>
+		<Version>3.1.0</Version>
 
-		<Title>GOZA.Dock</Title>
-		<Description>Cross-platform, AOT-first Avalonia tab workspace with fixed regions, draggable tabs, self-contained Dock chrome, and optional view reuse.</Description>
-		<PackageId>GOZA.Dock</PackageId>
-		<Authors>GOZA</Authors>
+		<Title>GOZA.Dock (bean-embedded fork)</Title>
+		<Description>Cross-platform, AOT-first Avalonia tab workspace with fixed regions, draggable tabs, optional desktop floating tabs and customizable window chrome, and optional view reuse.</Description>
+		<PackageId>BeanEmbedded.GOZA.Dock</PackageId>
+		<Authors>bean-embedded;GOZA contributors</Authors>
 		<PackageTags>Avalonia;Dock;Layout;Tabs;IDE</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<PackageProjectUrl>https://github.com/0use-TE/GOZA.Dock</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/0use-TE/GOZA.Dock</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/bean-embedded/GOZA.Dock</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/bean-embedded/GOZA.Dock</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>GOZA.png</PackageIcon>
-		<PackageReleaseNotes>3.0.9: safer tab moves and rollback; asynchronous close guards; cache and unload lifecycle fixes; robust theme includes and resource restoration; splitter drag previews; unit, headless and managed memory regression tests.</PackageReleaseNotes>
+		<PackageReleaseNotes>3.1.0: opt-in desktop tab tear-off, cross-window redocking, return on window close without closing the tab, and configurable floating window chrome. New independent fork package ID; existing namespaces are unchanged.</PackageReleaseNotes>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<NoWarn>$(NoWarn);1591</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Include="..\..\LICENSE.txt" Pack="true" PackagePath="\" />
 		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
 		<None Include="wwwroot\GOZA.png" Pack="true" PackagePath="\" />
 	</ItemGroup>

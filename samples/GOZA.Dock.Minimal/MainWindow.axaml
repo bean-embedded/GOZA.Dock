@@ -4,10 +4,11 @@
         xmlns:dock="using:GOZA.Dock"
         x:Class="GOZA.Dock.Minimal.MainWindow"
         x:DataType="vm:MainViewModel"
+        Title="GOZA.Dock · 浮窗工作台"
         Width="960"
         Height="640">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <Border Grid.Row="0"
                 Padding="8,6"
                 BorderThickness="0"
@@ -57,7 +58,16 @@
             </WrapPanel>
         </Border>
 
-        <DockShell Grid.Row="1"
+        <Border Grid.Row="1" Padding="10,4,10,10">
+            <WrapPanel>
+                <Button Content="浮动当前编辑页" Click="OnFloatEditor" Margin="0,0,12,0" />
+                <CheckBox x:Name="HideFloatingTitleBar" Content="隐藏浮窗标题栏" IsChecked="True"
+                          VerticalAlignment="Center" Margin="0,0,12,0" ToolTip.Tip="仅对新开的浮窗生效" />
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="拖标签到窗外。点“并回”或窗口 × 返回；标签 × 关闭页面。" />
+            </WrapPanel>
+        </Border>
+        <DockShell Grid.Row="2"
                    ColorTheme="{Binding ColorTheme}"
                    PanePresentation="{Binding PanePresentation}"
                    TabPresentation="{Binding TabPresentation}"
@@ -75,7 +85,7 @@
                                 ShowTabPlacementButton="{Binding ShowTabPlacementButton}" />
                 </Grid>
                 <DockSplitter Grid.Column="1" />
-                <DockRegion Grid.Column="2"
+                <DockRegion x:Name="EditorRegion" Grid.Column="2"
                             ItemsSource="{Binding RightTabs}"
                             AddTabCommand="{Binding AddRightTabCommand}"
                             ShowAddButton="True"

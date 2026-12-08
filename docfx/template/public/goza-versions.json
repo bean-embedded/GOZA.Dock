@@ -1,9 +1,13 @@
 {
-  "default": "3.0.9",
+  "default": "3.1.0",
   "versions": [
     {
+      "id": "3.1.0",
+      "label": "3.1.0 (fork)"
+    },
+    {
       "id": "3.0.9",
-      "label": "3.0.9 (latest)"
+      "label": "3.0.9"
     },
     {
       "id": "3.0.8",

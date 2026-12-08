@@ -9,11 +9,11 @@
 
   <Application.DataTemplates>
     <DataTemplate DataType="local:PlainTab">
-      <TextBlock Text="{Binding Text}"
-                 FontSize="20"
-                 Margin="16"
-                 VerticalAlignment="Center"
-                 HorizontalAlignment="Center" />
+      <Grid Margin="16" RowDefinitions="Auto,*">
+        <TextBlock Text="便笺 · 可直接编辑" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBox Grid.Row="1" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+      </Grid>
     </DataTemplate>
   </Application.DataTemplates>
 </Application>

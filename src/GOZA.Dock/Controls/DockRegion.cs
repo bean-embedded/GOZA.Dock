@@ -443,6 +443,34 @@ public sealed class DockRegion : TemplatedControl, IDockRegionSession
         }
     }
 
+    // A move is not a close: do not run close guards, evict the surface, or notify TabClosedCommand.
+    internal bool TryTransferTab(DockRegion target, IDockTabItem tab, int insertIndex)
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        if (ReferenceEquals(this, target) || _closingTabs.Contains(tab)
+            || ItemsSource is not IList source || target.ItemsSource is not IList destination)
+            return false;
+
+        var index = DockTabCollectionOperations.IndexOfReference(source, tab);
+        if (index < 0 || !DockTabCollectionOperations.CanMutate(source)
+            || !DockTabCollectionOperations.CanMutate(destination))
+            return false;
+
+        var selection = SelectedItem;
+        if (ReferenceEquals(selection, tab) || ReferenceEquals(_tabStrip?.SelectedItem, tab))
+            SetCurrentValue(SelectedItemProperty, index + 1 < source.Count ? source[index + 1]
+                : index > 0 ? source[index - 1] : null);
+        if (!DockTabCollectionOperations.TryMove(source, destination, tab, insertIndex))
+        {
+            SetCurrentValue(SelectedItemProperty, selection);
+            return false;
+        }
+
+        OnTabDraggedAway(tab);
+        target.OnTabReceived(tab);
+        return true;
+    }
+
     /// <summary>
     /// Requests a close, awaiting an optional <see cref="IDockTabCloseGuard"/> before removal.
     /// Returns false when vetoed, already pending, or backed by an immutable collection.

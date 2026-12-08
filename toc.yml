@@ -1,8 +1,8 @@
 - name: Home
   href: index.md
 - name: Docs
-  href: docs/3.0.9/
-  topicHref: docs/3.0.9/getting-started.md
+  href: docs/3.1.0/
+  topicHref: docs/3.1.0/getting-started.md
 - name: API Reference
   href: api/
 - name: Testing guide (简体中文)

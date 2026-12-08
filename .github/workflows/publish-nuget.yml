@@ -77,7 +77,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: GOZA.Dock-${{ steps.version.outputs.package }}
+          name: BeanEmbedded.GOZA.Dock-${{ steps.version.outputs.package }}
           path: artifacts/nuget/*.nupkg
           if-no-files-found: error
       - name: NuGet login with OIDC
@@ -90,4 +90,4 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           PACKAGE_VERSION: ${{ steps.version.outputs.package }}
-        run: dotnet nuget push "artifacts/nuget/GOZA.Dock.$env:PACKAGE_VERSION.nupkg" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "artifacts/nuget/BeanEmbedded.GOZA.Dock.$env:PACKAGE_VERSION.nupkg" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

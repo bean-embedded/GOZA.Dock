@@ -2,18 +2,16 @@ using GOZA.Dock;
 
 namespace GOZA.Dock.Minimal;
 
-/// <summary>最小 Tab：只需 Id + Header；Text 给 DataTemplate 显示。</summary>
-public class PlainTab: IDockTabItem
+/// <summary>Editor state lives on the tab, not on a particular window's TextBox.</summary>
+public class PlainTab(string id, string header, string initialText, Func<PlainTab, Task<bool>>? confirmDiscard = null)
+    : IDockTabItem, IDockTabCloseGuard
 {
-    public PlainTab(string id, string header, string text)
-    {
-        Id = id;
-        Header = header;
-        Text = text;
-    }
-    public string Text { get; private set; }
-    public string Id { get; private set;  }
+    private readonly string _initialText = initialText;
+    public string Text { get; set; } = initialText;
+    public string Id { get; } = id;
+    public string Header { get; } = header;
+    public bool IsClosable { get; set; }
 
-    public string Header {  get; private set; }
-    public bool IsClosable {  get; set; }
+    public ValueTask<bool> CanCloseAsync(CancellationToken cancellationToken = default) =>
+        Text != _initialText && confirmDiscard is not null ? new(confirmDiscard(this)) : new(true);
 }

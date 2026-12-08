@@ -173,15 +173,30 @@ public sealed class TabContainerDragController : IDisposable
 
         _subscribedTopLevel = TopLevel.GetTopLevel(_host);
         if (_subscribedTopLevel is Window window)
+        {
             window.Deactivated += OnTopLevelDeactivated;
+            window.AddHandler(InputElement.KeyDownEvent, OnDragKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
     }
 
     private void DetachTopLevelHandlers()
     {
         if (_subscribedTopLevel is Window window)
+        {
             window.Deactivated -= OnTopLevelDeactivated;
+            window.RemoveHandler(InputElement.KeyDownEvent, OnDragKeyDown);
+        }
 
         _subscribedTopLevel = null;
+    }
+
+    private void OnDragKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && (_pressPending || _visualDragActive))
+        {
+            AbortInteraction();
+            e.Handled = true;
+        }
     }
 
     private void OnTopLevelDeactivated(object? sender, EventArgs e)
@@ -195,6 +210,8 @@ public sealed class TabContainerDragController : IDisposable
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (e.Pointer.Type == PointerType.Mouse && e.GetCurrentPoint(_host).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+            return;
         if (e.Source is Visual pressedVisual && IsDockChromeControl(pressedVisual))
             return;
 
@@ -351,6 +368,15 @@ public sealed class TabContainerDragController : IDisposable
 
         var topLevel = TopLevel.GetTopLevel(_host);
         var pointerPos = topLevel is not null ? e.GetPosition(topLevel) : default;
+        if (topLevel is Window window && FloatingTabManager.For(window) is { } manager
+            && manager.HitOutsideSource(window, window.PointToScreen(pointerPos), out var external, out var local, out _))
+        {
+            DockRegionDragCoordinator.ClearAllTabStripTransforms();
+            DockRegionDragCoordinator.SetDropTarget(external);
+            if (external is not null && DockRegionDragCoordinator.IsPointerInTabStripHeader(external, local))
+                ApplyTargetHeaderInsertPreview(external, local);
+            return;
+        }
         var targetHeaderTab = topLevel is not null
             ? DockRegionDragCoordinator.FindTargetTabControlAtHeaderPoint(topLevel, pointerPos, _tabSelector)
             : null;
@@ -509,6 +535,20 @@ public sealed class TabContainerDragController : IDisposable
 
         var topLevel = TopLevel.GetTopLevel(_host);
         var pointerPos = topLevel is not null ? e.GetPosition(topLevel) : default;
+        if (topLevel is Window window && FloatingTabManager.For(window) is { } manager
+            && _globalDraggedItem is IDockTabItem tab)
+        {
+            var screen = window.PointToScreen(pointerPos);
+            if (manager.HitOutsideSource(window, screen, out var external, out var local, out var outside))
+            {
+                CleanupVisuals();
+                if (external is not null && DockRegionDragCoordinator.RegionFor(external) is { } target)
+                    _region.TryTransferTab(target, tab, DockRegionDragCoordinator.GetTabInsertIndex(external, local));
+                else if (outside)
+                    manager.TryFloat(_region, tab, screen);
+                return;
+            }
+        }
         var targetHeaderTab = topLevel is not null
             ? DockRegionDragCoordinator.FindTargetTabControlAtHeaderPoint(topLevel, pointerPos, _tabSelector)
             : null;
@@ -623,56 +663,9 @@ public sealed class TabContainerDragController : IDisposable
         bool canDrop,
         object? draggedItem)
     {
-        if (!canDrop
-            || targetTab is null
-            || targetTab == _tabSelector
-            || draggedItem is null
-            || _tabSelector.ItemsSource is not IList sourceList
-            || targetTab.ItemsSource is not IList targetList
-            || !DockTabCollectionOperations.CanMutate(sourceList)
-            || !DockTabCollectionOperations.CanMutate(targetList))
-        {
-            return false;
-        }
-
-        var insertIndex = DockRegionDragCoordinator.GetTabInsertIndex(targetTab, positionInTarget);
-        var selection = _region.SelectedItem;
-        PrepareSourceSelectionBeforeRemove(sourceList, draggedItem);
-        if (!DockTabCollectionOperations.TryMove(sourceList, targetList, draggedItem, insertIndex))
-        {
-            _region.SetCurrentValue(DockRegion.SelectedItemProperty, selection);
-            return false;
-        }
-
-        DockRegionDragCoordinator.NotifyCrossContainerDrop(
-            _tabSelector,
-            targetTab,
-            draggedItem);
-
-        return true;
-    }
-
-    /// <summary>
-    /// Clears or moves selection before <see cref="IList.Remove"/> so the tab selector does not index a removed item.
-    /// </summary>
-    private void PrepareSourceSelectionBeforeRemove(IList sourceList, object draggedItem)
-    {
-        if (!ReferenceEquals(_region.SelectedItem, draggedItem)
-            && !ReferenceEquals(_tabSelector.SelectedItem, draggedItem))
-        {
-            return;
-        }
-
-        var index = sourceList.IndexOf(draggedItem);
-        object? next = null;
-        if (index >= 0 && sourceList.Count > 1)
-        {
-            next = index + 1 < sourceList.Count
-                ? sourceList[index + 1]
-                : sourceList[index > 0 ? index - 1 : 0];
-        }
-
-        _region.SetCurrentValue(DockRegion.SelectedItemProperty, next);
+        return canDrop && targetTab is not null && draggedItem is IDockTabItem tab
+            && DockRegionDragCoordinator.RegionFor(targetTab) is { } target
+            && _region.TryTransferTab(target, tab, DockRegionDragCoordinator.GetTabInsertIndex(targetTab, positionInTarget));
     }
 
     private bool IsTabStripHit(object? source)

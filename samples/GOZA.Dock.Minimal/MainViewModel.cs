@@ -19,13 +19,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _showMaximizeButton = true;
     private bool _showTabPlacementButton = true;
     private double _tabStripSize = DockShell.DefaultTabStripSize;
-    private int _nextRightTab = 3;
+    private int _nextRightTab = 4;
+    private readonly Func<PlainTab, Task<bool>> _confirmDiscard;
 
-    public MainViewModel()
+    public MainViewModel(Func<PlainTab, Task<bool>> confirmDiscard)
     {
+        _confirmDiscard = confirmDiscard;
         LeftTopTabs =
         [
-            new PlainTab("left-top", "Explorer", "左侧上方区域"){
+            new PlainTab("left-top", "Explorer", "左侧上方区域", confirmDiscard){
                 IsClosable=true
             },
         ];
@@ -35,8 +37,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ];
         RightTabs =
         [
-            new PlainTab("right-1", "Editor", "右侧区域") { IsClosable = true },
-            new PlainTab("right-2", "Second", "右侧第二个标签（可拖拽）") { IsClosable = true },
+            new PlainTab("right-1", "A", "第一页", confirmDiscard) { IsClosable = true },
+            new PlainTab("right-2", "B", "在这里输入文字，然后试试浮动和并回。", confirmDiscard) { IsClosable = true },
+            new PlainTab("right-3", "C", "第三页", confirmDiscard) { IsClosable = true },
         ];
 
         // 列表里就是主题实例；选中后直接赋给 ColorTheme（绑定到 DockShell）。
@@ -161,7 +164,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void AddRightTab()
     {
         var number = _nextRightTab++;
-        RightTabs.Add(new PlainTab($"right-{number}", $"Editor {number}", $"右侧第 {number} 个标签")
+        RightTabs.Add(new PlainTab($"right-{number}", $"Editor {number}", $"右侧第 {number} 个标签", _confirmDiscard)
         {
             IsClosable = true
         });

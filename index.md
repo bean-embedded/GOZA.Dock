@@ -8,14 +8,15 @@ An AOT-first Avalonia tab workspace — fixed regions, draggable tabs, lookless 
 
 ```bash
 dotnet run --project samples/GOZA.Dock.Demo.Desktop
-dotnet add package GOZA.Dock --version 3.0.9
+dotnet add package BeanEmbedded.GOZA.Dock --version 3.1.0
 ```
 
 Use **Version** (package release) and **Lang** in the top navbar.
 
 | Package | Docs |
 |---------|------|
-| **3.0.9** (latest) | [Quick Start](docs/3.0.9/getting-started.md) · [API Reference](docs/3.0.9/api-reference.md) · [Theming](docs/3.0.9/theming.md) · [Migration](docs/3.0.9/migration.md) |
+| **3.1.0** (fork) | [Quick Start](docs/3.1.0/getting-started.md) · [Release notes](docs/3.1.0/release-notes.md) |
+| 3.0.9 (upstream) | [Quick Start](docs/3.0.9/getting-started.md) · [API Reference](docs/3.0.9/api-reference.md) · [Theming](docs/3.0.9/theming.md) · [Migration](docs/3.0.9/migration.md) |
 | 3.0.8 (archived) | [Quick Start](docs/3.0.8/getting-started.md) · [API Reference](docs/3.0.8/api-reference.md) · [Release notes](docs/3.0.8/release-notes.md) |
 | 3.0.0 (archived) | [Quick Start](docs/3.0.0/getting-started.md) · [API Reference](docs/3.0.0/api-reference.md) · [Theming](docs/3.0.0/theming.md) · [Migration](docs/3.0.0/migration.md) |
 | 2.0.0 | [Quick Start](docs/2.0.0/getting-started.md) |

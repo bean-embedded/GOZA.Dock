@@ -1,3 +1,4 @@
+using GOZA.Dock.Controls;
 using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Controls;
@@ -54,7 +55,8 @@ public static class DockRegionDragCoordinator
     {
         foreach (var tabControl in Regions.Keys)
         {
-            if (tabControl.Bounds.Width <= 0 || tabControl.Bounds.Height <= 0)
+            if (!tabControl.IsEffectivelyVisible || TopLevel.GetTopLevel(tabControl) != topLevel
+                || tabControl.Bounds.Width <= 0 || tabControl.Bounds.Height <= 0)
                 continue;
 
             var local = topLevel.TranslatePoint(topLevelPoint, tabControl);
@@ -89,7 +91,8 @@ public static class DockRegionDragCoordinator
             if (tabControl == exclude)
                 continue;
 
-            if (tabControl.Bounds.Width <= 0 || tabControl.Bounds.Height <= 0)
+            if (!tabControl.IsEffectivelyVisible || TopLevel.GetTopLevel(tabControl) != topLevel
+                || tabControl.Bounds.Width <= 0 || tabControl.Bounds.Height <= 0)
                 continue;
 
             var local = topLevel.TranslatePoint(topLevelPoint, tabControl);
@@ -141,7 +144,8 @@ public static class DockRegionDragCoordinator
                 continue;
 
             var host = pair.Key;
-            if (host.Bounds.Width <= 0 || host.Bounds.Height <= 0)
+            if (!host.IsEffectivelyVisible || TopLevel.GetTopLevel(host) != topLevel
+                || host.Bounds.Width <= 0 || host.Bounds.Height <= 0)
                 continue;
 
             var local = topLevel.TranslatePoint(topLevelPoint, host);
@@ -189,18 +193,8 @@ public static class DockRegionDragCoordinator
         return null;
     }
 
-    /// <summary>Notifies source and target sessions after a successful cross-region drop.</summary>
-    internal static void NotifyCrossContainerDrop(
-        SelectingItemsControl source,
-        SelectingItemsControl target,
-        object item)
-    {
-        if (Regions.TryGetValue(source, out var sourceSession))
-            sourceSession.OnTabDraggedAway(item);
-
-        if (Regions.TryGetValue(target, out var targetSession))
-            targetSession.OnTabReceived(item);
-    }
+    internal static DockRegion? RegionFor(SelectingItemsControl strip) =>
+        Regions.TryGetValue(strip, out var session) ? session as DockRegion : null;
 
     /// <summary>Computes insert index from pointer position along the tab strip axis.</summary>
     internal static int GetTabInsertIndex(SelectingItemsControl target, Point positionInTabStrip)

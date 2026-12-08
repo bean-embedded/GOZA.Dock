@@ -1,81 +1,22 @@
-# Publishing
+# Publishing the bean-embedded fork
 
-Guide for maintainers: GitHub Pages docs and NuGet.org package.
+The NuGet ID is `BeanEmbedded.GOZA.Dock`; the library assembly and namespaces remain `GOZA.Dock`. Do not publish to the upstream package ID or reference both packages in the same application.
 
-## GitHub Pages (docs + WASM demo)
+## GitHub Pages
 
-Documentation deploys automatically when you push to **`master`** (or **`main`**).
+The existing `.github/workflows/docs.yml` builds DocFX and the browser demo on `master`/`main`. Select **GitHub Actions** as the Pages source in repository settings to enable deployment.
 
-Workflow: [`.github/workflows/docs.yml`](.github/workflows/docs.yml)
+## Validate and pack
 
-1. Builds DocFX site from `docs/` and API XML comments.
-2. Publishes `samples/GOZA.Dock.Demo.Browser` into `_site/demo/`.
-3. Deploys to GitHub Pages at `https://0use.net/GOZA.Dock/` (custom domain configured in repo settings).
-
-Local preview:
-
-```bash
-docfx docfx.json
-docfx serve _site --port 8080
+```powershell
+dotnet test GOZA.Dock.Tests.slnx -c Release
+dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o artifacts/nuget
 ```
 
-Ensure **Settings → Pages → Source** is **GitHub Actions** (not legacy branch deploy).
+Check that the `.nuspec` has the fork ID, expected version, repository and commit, and that the package contains `lib/net10.0/GOZA.Dock.dll`, its XML documentation, `README.md`, `LICENSE.txt` and `GOZA.png`. A release asset can also be installed without publishing to a public feed: download the `.nupkg` to a local package source and add that source alongside nuget.org for its dependencies.
 
-## NuGet package
+## Publish to NuGet.org
 
-Package project: `src/GOZA.Dock/GOZA.Dock.csproj`
+The `Publish NuGet` workflow (`.github/workflows/publish-nuget.yml`) runs for `v*` tags or manually with an exact version. Before the first publication, enable Actions on this fork, set the repository Actions **variable** `NUGET_USER` to your NuGet.org profile name, and configure a NuGet.org Trusted Publishing policy for owner `bean-embedded`, repository `GOZA.Dock`, workflow `publish-nuget.yml` (no environment). GitHub and NuGet account names need not be the same. Do not commit or paste API keys.
 
-| Metadata | Value |
-|----------|--------|
-| Package ID | `GOZA.Dock` |
-| Icon | `wwwroot/package-icon.png` → packed to package root (`PackageIcon`) |
-| Readme | Root `README.md` (`PackageReadmeFile`) |
-| License | MIT (`PackageLicenseExpression`) |
-
-Icon file must stay **under 1 MB** (use `package-icon.png`, not full `GOZA.png`).
-
-### Build the package
-
-```bash
-dotnet pack src/GOZA.Dock/GOZA.Dock.csproj -c Release -o ./artifacts
-```
-
-Verify contents:
-
-```bash
-# PowerShell — list nupkg entries
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$z = [System.IO.Compression.ZipFile]::OpenRead("./artifacts/GOZA.Dock.*.nupkg")
-$z.Entries | ForEach-Object FullName
-$z.Dispose()
-```
-
-Expect at least: `README.md`, `package-icon.png`, `lib/net10.0/GOZA.Dock.dll`, `lib/net10.0/GOZA.Dock.xml`.
-
-### Publish to nuget.org
-
-One-time: create an API key at https://www.nuget.org/account/apikeys (scope: `GOZA.Dock`, push).
-
-```bash
-dotnet nuget push ./artifacts/GOZA.Dock.3.0.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
-```
-
-Or with environment variable (no key in shell history):
-
-```bash
-$env:NUGET_API_KEY = "..."
-dotnet nuget push ./artifacts/GOZA.Dock.3.0.0.nupkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
-```
-
-### Before each release
-
-1. Update `<Version>` and `<PackageReleaseNotes>` in `GOZA.Dock.csproj`.
-2. Copy the latest `docs/{version}/` folder to `docs/{newVersion}/` (EN + zh-CN), update release notes, recipes, and architecture tables.
-3. Add the new version to `docfx/template/public/goza-versions.json` and set it as `default`.
-4. Update `toc.yml` `topicHref`, root `index.md`, and README version strings.
-5. `dotnet build GOZA.Dock.slnx -c Release`
-6. `dotnet pack` and smoke-test in a sample app.
-7. Push to `master` (docs site updates via GitHub Actions).
-8. `dotnet nuget push` the new `.nupkg`.
-
-Release notes for the package summary field should stay short; link to the full markdown in the repo.
+For each release update the project `<Version>`, release notes, install examples and versioned docs. Push the release commit and matching `v<Version>` tag. The workflow validates and packs before requesting a short-lived OIDC key. Verify listing on NuGet.org separately; a downloaded GitHub release asset is not proof of publication to NuGet.org.
